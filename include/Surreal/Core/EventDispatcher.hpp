@@ -15,28 +15,22 @@ namespace Surreal
     public:
         using ListenerId = std::uint64_t;
 
-        template<typename Event>
-        ListenerId Subscribe(std::function<void(const Event&)> callback)
+        template<typename Event, typename Callback>
+        ListenerId Subscribe(Callback&& callback)
         {
             const ListenerId id = ++m_nextListenerId;
+            std::function<void(const Event&)> handler(std::forward<Callback>(callback));
             auto& listeners = m_listeners[std::type_index(typeid(Event))];
 
             listeners.push_back(Entry{
                 id,
-                [handler = std::move(callback)](const void* event)
+                [handler = std::move(handler)](const void* event)
                 {
                     handler(*static_cast<const Event*>(event));
                 }
             });
 
             return id;
-        }
-
-        template<typename Event, typename Callback>
-        ListenerId Subscribe(Callback&& callback)
-        {
-            return Subscribe<Event>(
-                std::function<void(const Event&)>(std::forward<Callback>(callback)));
         }
 
         void Unsubscribe(ListenerId id)
@@ -60,7 +54,6 @@ namespace Surreal
                 return;
             }
 
-            // Copy before dispatch so listeners may subscribe/unsubscribe safely.
             const auto listeners = found->second;
             for (const Entry& entry : listeners)
             {
