@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(SurrealEngine
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "A modular C++ game engine for PC and Android"
     LANGUAGES CXX
 )
@@ -14,6 +14,8 @@ endif()
 
 add_library(SurrealCore STATIC
     src/core/Engine.cpp
+    src/core/Logger.cpp
+    src/core/ModuleManager.cpp
 )
 
 add_library(Surreal::Core ALIAS SurrealCore)
