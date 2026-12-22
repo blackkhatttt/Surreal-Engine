@@ -1,6 +1,7 @@
 #include <Surreal/Core/Engine.hpp>
+#include <Surreal/Core/Logger.hpp>
 
-#include <iostream>
+#include <string>
 
 namespace Surreal
 {
@@ -16,23 +17,31 @@ namespace Surreal
             return true;
         }
 
-        std::cout << "[Surreal] Initializing " << config.applicationName
-                  << " on " << GetPlatformName() << '\n';
+        Logger::Write(LogLevel::Info,
+            std::string("Initializing ") + std::string(config.applicationName) +
+            " on " + GetPlatformName());
 
-        // Core services will be initialized here in later milestones.
+        if (!m_modules.Initialize())
+        {
+            Logger::Write(LogLevel::Critical, "Engine module initialization failed.");
+            return false;
+        }
+
         m_initialized = true;
+        Logger::Write(LogLevel::Info, "Engine core initialized.");
         return true;
     }
 
     void Engine::Shutdown()
     {
-        if (!m_initialized)
+        if (!m_initialized && !m_modules.IsInitialized())
         {
             return;
         }
 
-        // Core services will be shut down here in reverse initialization order.
-        std::cout << "[Surreal] Shutdown complete\n";
+        m_events.Clear();
+        m_modules.Shutdown();
+        Logger::Write(LogLevel::Info, "Shutdown complete.");
         m_initialized = false;
     }
 
@@ -63,5 +72,15 @@ namespace Surreal
             case Platform::Android: return "Android";
             default:                return "Unknown";
         }
+    }
+
+    EventDispatcher& Engine::GetEvents() noexcept
+    {
+        return m_events;
+    }
+
+    ModuleManager& Engine::GetModules() noexcept
+    {
+        return m_modules;
     }
 }
