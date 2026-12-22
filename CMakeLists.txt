@@ -33,6 +33,14 @@ else()
     target_compile_options(SurrealCore PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+if(ANDROID)
+    add_library(SurrealAndroid SHARED
+        apps/android/jni/SurrealAndroid.cpp
+    )
+    target_link_libraries(SurrealAndroid PRIVATE Surreal::Core)
+    target_compile_features(SurrealAndroid PRIVATE cxx_std_20)
+endif()
+
 if(SURREAL_BUILD_SANDBOX)
     add_executable(SurrealSandbox
         apps/sandbox/main.cpp
