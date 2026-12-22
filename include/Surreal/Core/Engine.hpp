@@ -2,6 +2,9 @@
 
 #include <string_view>
 
+#include <Surreal/Core/EventDispatcher.hpp>
+#include <Surreal/Core/ModuleManager.hpp>
+
 namespace Surreal
 {
     enum class Platform
@@ -33,7 +36,12 @@ namespace Surreal
         [[nodiscard]] static Platform GetPlatform() noexcept;
         [[nodiscard]] static const char* GetPlatformName() noexcept;
 
+        [[nodiscard]] EventDispatcher& GetEvents() noexcept;
+        [[nodiscard]] ModuleManager& GetModules() noexcept;
+
     private:
+        EventDispatcher m_events;
+        ModuleManager m_modules;
         bool m_initialized = false;
     };
 }
