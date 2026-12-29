@@ -19,6 +19,8 @@ Surreal-Engine/
 ├── include/Surreal/Core/   Public core headers
 ├── src/core/               Core implementation
 ├── apps/sandbox/           Small desktop test application
+├── apps/android/jni/       Android JNI bridge
+├── android/                Android application project
 ├── docs/                   Architecture and roadmap
 ├── tests/                  Automated tests (planned)
 └── CMakeLists.txt
@@ -51,7 +53,13 @@ cmake -S . -B build-android \
 cmake --build build-android
 ```
 
-The Android configuration currently builds the engine core as a library. An Android application shell and platform services will be added in a later milestone.
+The Android application shell is in `android/`. It loads the native C++ runtime through JNI and targets `arm64-v8a` (Android 8.0+). Build a debug APK with:
+
+```bash
+gradle -p android :app:assembleDebug
+```
+
+The APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`. GitHub Actions also builds and uploads this APK as the `surreal-engine-android-debug` artifact on pushes to `main`.
 
 ## Current status
 
@@ -60,8 +68,10 @@ The Android configuration currently builds the engine core as a library. An Andr
 - [x] Platform identification for desktop and Android
 - [x] Minimal engine lifecycle
 - [x] Desktop sandbox executable
-- [ ] Automated tests
-- [ ] Logging and diagnostics
+- [x] Android application shell and JNI bridge
+- [x] In-app event dispatcher diagnostic check
+- [x] Logging and diagnostics foundation
+- [ ] Automated unit-test suite
 - [ ] Renderer abstraction and Vulkan backend
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for the planned milestones.
