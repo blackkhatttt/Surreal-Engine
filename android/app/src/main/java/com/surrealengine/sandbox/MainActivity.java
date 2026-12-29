@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -15,8 +17,10 @@ public final class MainActivity extends Activity {
     }
 
     private TextView statusView;
+    private TextView diagnosticView;
     private native boolean nativeStart();
     private native String nativeGetStatus();
+    private native boolean nativeRunCoreCheck();
     private native void nativeStop();
 
     @Override
@@ -27,6 +31,10 @@ public final class MainActivity extends Activity {
         refreshStatus();
     }
 
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void buildScreen(boolean started) {
         int background = Color.rgb(12, 15, 23);
         int panel = Color.rgb(23, 29, 42);
@@ -34,7 +42,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(28, 36, 28, 28);
+        root.setPadding(dp(24), dp(32), dp(24), dp(24));
         root.setBackgroundColor(background);
 
         TextView title = new TextView(this);
@@ -48,31 +56,59 @@ public final class MainActivity extends Activity {
         subtitle.setText("ANDROID SANDBOX  /  CORE 0.2.0");
         subtitle.setTextColor(accent);
         subtitle.setTextSize(12);
-        subtitle.setPadding(0, 8, 0, 28);
+        subtitle.setPadding(0, dp(8), 0, dp(24));
         root.addView(subtitle);
 
         TextView state = new TextView(this);
         state.setText(started ? "ENGINE INITIALIZED" : "ENGINE FAILED TO START");
         state.setTextColor(started ? Color.rgb(105, 225, 160) : Color.RED);
-        state.setTextSize(16);
+        state.setTextSize(15);
         state.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        state.setPadding(18, 18, 18, 18);
+        state.setPadding(dp(16), dp(16), dp(16), dp(16));
         state.setBackgroundColor(panel);
         root.addView(state);
+
+        TextView section = new TextView(this);
+        section.setText("RUNTIME DIAGNOSTICS");
+        section.setTextColor(accent);
+        section.setTextSize(12);
+        section.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        section.setPadding(0, dp(24), 0, dp(8));
+        root.addView(section);
 
         statusView = new TextView(this);
         statusView.setTextColor(Color.rgb(220, 228, 240));
         statusView.setTextSize(14);
         statusView.setTypeface(Typeface.MONOSPACE);
-        statusView.setPadding(18, 20, 18, 20);
+        statusView.setPadding(dp(16), dp(16), dp(16), dp(16));
+        statusView.setBackgroundColor(panel);
         root.addView(statusView);
 
+        Button checkButton = new Button(this);
+        checkButton.setText("RUN CORE CHECK");
+        checkButton.setOnClickListener(v -> runCoreCheck());
+        root.addView(checkButton, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(52)));
+
+        Button refreshButton = new Button(this);
+        refreshButton.setText("REFRESH STATUS");
+        refreshButton.setOnClickListener(v -> refreshStatus());
+        root.addView(refreshButton, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(52)));
+
+        diagnosticView = new TextView(this);
+        diagnosticView.setText("Core check has not been run.");
+        diagnosticView.setTextColor(Color.LTGRAY);
+        diagnosticView.setTextSize(12);
+        diagnosticView.setPadding(0, dp(12), 0, dp(12));
+        root.addView(diagnosticView);
+
         TextView footer = new TextView(this);
-        footer.setText("Surreal Engine • Native C++ runtime");
+        footer.setText("Native C++ runtime  •  Vulkan renderer not integrated");
         footer.setTextColor(Color.GRAY);
         footer.setTextSize(11);
         footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, 28, 0, 0);
+        footer.setPadding(0, dp(28), 0, 0);
         root.addView(footer);
 
         ScrollView scroll = new ScrollView(this);
@@ -83,6 +119,16 @@ public final class MainActivity extends Activity {
 
     private void refreshStatus() {
         if (statusView != null) statusView.setText(nativeGetStatus());
+    }
+
+    private void runCoreCheck() {
+        boolean passed = nativeRunCoreCheck();
+        diagnosticView.setText(passed
+            ? "PASS  •  Event dispatcher subscribe/publish/unsubscribe"
+            : "FAIL  •  Core event dispatcher check");
+        diagnosticView.setTextColor(passed
+            ? Color.rgb(105, 225, 160) : Color.RED);
+        refreshStatus();
     }
 
     @Override
