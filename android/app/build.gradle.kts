@@ -4,6 +4,7 @@ plugins {
 android {
     namespace = "com.surrealengine.sandbox"
     compileSdk = 35
+    ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "com.surrealengine.sandbox"
         minSdk = 26
