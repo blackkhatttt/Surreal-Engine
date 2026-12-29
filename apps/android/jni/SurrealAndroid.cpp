@@ -11,6 +11,11 @@ namespace
     std::unique_ptr<Surreal::Engine> g_engine;
     std::string g_status = "Engine is not running.";
 
+    struct CoreCheckEvent
+    {
+        int value;
+    };
+
     std::string BuildStatus()
     {
         if (!g_engine || !g_engine->IsInitialized())
@@ -56,6 +61,29 @@ Java_com_surrealengine_sandbox_MainActivity_nativeGetStatus(
 {
     g_status = BuildStatus();
     return env->NewStringUTF(g_status.c_str());
+}
+
+extern "C"
+JNIEXPORT jboolean JNICALL
+Java_com_surrealengine_sandbox_MainActivity_nativeRunCoreCheck(
+    JNIEnv*, jobject)
+{
+    if (!g_engine || !g_engine->IsInitialized())
+    {
+        return JNI_FALSE;
+    }
+
+    int received = 0;
+    const auto listener = g_engine->GetEvents().Subscribe<CoreCheckEvent>(
+        [&received](const CoreCheckEvent& event)
+        {
+            received = event.value;
+        });
+
+    g_engine->GetEvents().Publish(CoreCheckEvent{42});
+    g_engine->GetEvents().Unsubscribe(listener);
+
+    return received == 42 ? JNI_TRUE : JNI_FALSE;
 }
 
 extern "C"
