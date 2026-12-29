@@ -44,12 +44,14 @@ Surreal Engine
 - [x] PC and Android platform detection
 - [x] Minimal engine lifecycle
 - [x] Desktop sandbox
-- [ ] Logging and diagnostics
-- [ ] Unit-test foundation
+- [x] Logging and diagnostics foundation
+- [x] Android sandbox shell and JNI bridge
+- [x] Interactive event dispatcher diagnostic check
+- [ ] Automated unit-test foundation
 
 ### 1. Platform and application layer
-- Window and input abstraction for desktop
-- Android application shell using the NDK
+- [ ] Window and input abstraction for desktop
+- [x] Android application shell using the NDK
 - Application lifecycle and event dispatch
 - File-system and asset-path abstraction
 
